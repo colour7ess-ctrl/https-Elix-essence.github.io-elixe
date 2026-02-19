@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elixé | Catálogo de Alta Perfumería</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Parisienne&family=Montserrat:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --dark-gold: #AA8439;
+            --black: #0A0A0A;
+            --zinc-dark: #121212;
+        }
+
+        body {
+            background-color: var(--black);
+            color: #FFFFFF;
+            font-family: 'Montserrat', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* Estilo Hand Writing Premium para el Título */
+        .font-brand { 
+            font-family: 'Parisienne', cursive;
+            font-weight: 400;
+        }
+
+        .gold-gradient {
+            background: linear-gradient(135deg, #D4AF37 0%, #F5E0A3 50%, #AA8439 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-card {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+            background: transparent;
+        }
+
+        .brand-card:hover {
+            background: rgba(212, 175, 55, 0.03);
+            border-bottom: 1px solid var(--gold);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.6s ease;
+        }
+
+        .active .accordion-content {
+            max-height: 500px;
+        }
+
+        .btn-consultar {
+            background: linear-gradient(45deg, #D4AF37, #AA8439);
+            color: black;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .btn-consultar:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+
+        .brand-history {
+            font-family: 'Playfair Display', serif;
+            line-height: 1.8;
+            color: #ccc;
+        }
+
+        #admin-panel {
+            background: #111;
+            border: 1px solid var(--gold);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="py-16 px-4 text-center bg-black/80 backdrop-blur-md sticky top-0 z-50 border-b border-zinc-900">
+        <h1 class="font-brand text-6xl md:text-8xl gold-gradient px-4">Elixé</h1>
+        <p class="text-[10px] uppercase tracking-[0.5em] text-zinc-500 mt-4">Essence de Prestige</p>
+    </header>
+
+    <section class="max-w-4xl mx-auto py-20 px-6 text-center">
+        <h2 class="font-serif text-3xl italic mb-6 text-white">Selección de Casas</h2>
+        <div class="w-20 h-[1px] bg-gold mx-auto mb-8"></div>
+        <p class="text-zinc-400 font-light leading-relaxed max-w-2xl mx-auto italic">
+            "El perfume es la forma más intensa del recuerdo". Seleccione una casa para explorar su legado y solicitar nuestro inventario actual.
+        </p>
+    </section>
+
+    <main class="max-w-4xl mx-auto px-4 pb-40" id="catalog">
+        <div id="brands-container" class="space-y-2">
+            <!-- Las marcas se cargan aquí vía JS -->
+        </div>
+    </main>
+
+    <!-- Botón Admin Oculto -->
+    <div class="fixed bottom-6 right-6 z-[100]">
+        <button onclick="toggleAdmin()" class="bg-zinc-900/50 hover:bg-zinc-800 p-3 rounded-full border border-zinc-700 text-[10px] text-zinc-600 transition-colors">
+            ADMIN
+        </button>
+    </div>
+
+    <!-- Modal Admin -->
+    <div id="admin-modal" class="fixed inset-0 bg-black/98 z-[200] hidden items-center justify-center p-4">
+        <div id="admin-panel" class="w-full max-w-md p-10 rounded-sm">
+            <h2 class="font-brand text-4xl gold-gradient mb-8 text-center">Gestión Elixé</h2>
+            <div id="admin-auth" class="space-y-4">
+                <input type="password" id="admin-pass" placeholder="Contraseña de acceso" class="w-full p-3 bg-zinc-900 border border-zinc-800 text-white rounded focus:outline-none focus:border-gold">
+                <button onclick="checkPass()" class="w-full btn-consultar py-3 rounded">Ingresar</button>
+            </div>
+            <div id="admin-controls" class="hidden text-center space-y-6">
+                <p class="text-zinc-400 text-sm">Modo de edición de reseñas activado</p>
+                <button onclick="toggleAdmin()" class="text-zinc-500 text-xs underline uppercase tracking-widest">Cerrar Panel</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="py-20 text-center border-t border-zinc-900 bg-zinc-950">
+        <p class="font-brand text-5xl mb-4 gold-gradient">Elixé</p>
+        <p class="text-zinc-600 text-[10px] uppercase tracking-widest">Panamá &bull; Selección Exclusiva &bull; 2026</p>
+    </footer>
+
+    <script>
+        const brandData = [
+            { name: "Creed", history: "Fundada en Londres en 1760, Creed es una de las casas de perfumes más antiguas y prestigiosas, proveedora oficial de las casas reales europeas por generaciones." },
+            { name: "Jean Paul Gaultier", history: "Revolucionó la perfumería con frascos icónicos y fragancias transgresoras que capturan la esencia de la alta costura francesa y la rebeldía moderna." },
+            { name: "Carolina Herrera", history: "Personifica la elegancia atemporal de Nueva York. Sus fragancias son un reflejo de sofisticación, lujo y el estilo 'Alegre de Vivir'." },
+            { name: "Tom Ford", history: "Sinónimo de lujo moderno y sensualidad provocativa. Las fragancias de Tom Ford están diseñadas para quienes buscan distinción absoluta y carácter." },
+            { name: "Versace", history: "Inspirada en la mitología griega, Versace ofrece aromas intensos, glamurosos y llenos de energía, fieles al espíritu maximalista de Donatella." },
+            { name: "Beverly Hills", history: "Inspirada en el estilo de vida más lujoso de California, esta casa evoca sol, exclusividad y la frescura del éxito americano." },
+            { name: "Lacoste", history: "Reflejando el legado deportivo de la marca, sus fragancias combinan frescura cítrica con una elegancia casual y dinámica propia del tenis." },
+            { name: "Jennifer Lopez", history: "Trasladó su magnetismo personal a fragancias vibrantes y sensuales que celebran la feminidad latina y el brillo de la fama de Hollywood." },
+            { name: "Victoria's Secret", history: "Famosa por sus notas dulces y florales, la casa VS captura la esencia de la seducción y el carisma de las pasarelas más famosas del mundo." },
+            { name: "Viktor & Rolf", history: "Casa dedicada a la perfumería conceptual y artesanal que destaca por transformar el aroma en una experiencia de alta costura." },
+            { name: "Cartier", history: "La joyería de los reyes aplicada al aroma. Cartier crea perfumes como si fueran gemas preciosas: refinados, eternos y de una calidad insuperable." },
+            { name: "Yves Saint Laurent", history: "Representa la libertad. Sus aromas son un equilibrio perfecto entre la elegancia clásica de la sastrería y la vanguardia parisina." },
+            { name: "Nautica", history: "Inspirada en la conexión del hombre con el mar, sus fragancias son líderes en frescura acuática y vitalidad al aire libre." },
+            { name: "Joop!", history: "La casa alemana destaca por fragancias con personalidades fuertes, notas dulces intensas y un estilo audaz que no pasa desapercibido." },
+            { name: "Kenneth Cole", history: "Captura la esencia de la vida urbana: minimalista, moderna y versátil para el ritmo acelerado de las grandes metrópolis." },
+            { name: "Lolita Lempicka", history: "Un mundo de cuentos de hadas y fantasía. Sus fragancias son famosas por el uso magistral del regaliz y el anís en frascos mágicos." },
+            { name: "Christian Dior", history: "Desde 1947, Dior ha redefinido el lujo global. Sus fragancias son iconos culturales que simbolizan la máxima expresión del refinamiento." },
+            { name: "Hugo Boss", history: "Diseñada para el éxito contemporáneo, la marca ofrece aromas limpios, estructurados y proyectores de una confianza inquebrantable." },
+            { name: "Vera Wang", history: "Conocida por su maestría en la moda nupcial, sus perfumes evocan romance, delicadeza y una feminidad etérea y sofisticada." },
+            { name: "Britney Spears", history: "Creó un imperio de fragancias juveniles y adictivas que marcaron a toda una generación con sus notas dulces y envolventes." },
+            { name: "Lalique", history: "Maestros del cristal que convirtieron el frasco en una obra de arte. Sus aromas son composiciones ricas y profundamente artísticas." },
+            { name: "Clinique", history: "Siguiendo su filosofía de pureza, Clinique ofrece fragancias frescas y vibrantes diseñadas para elevar el bienestar diario." },
+            { name: "Beyonce Paradise", history: "Fragancias que exudan poder, ritmo y la presencia escénica de la reina del pop, con toques exóticos y vibrantes." },
+            { name: "Rihanna", history: "Sus líneas reflejan una versatilidad única: desde lo dulce y juguetón hasta lo oscuro, maderoso y profundamente rebelde." },
+            { name: "Sean John", history: "La marca de Sean Combs captura el lujo del mundo del espectáculo y el éxito empresarial con notas sofisticadas y nocturnas." },
+            { name: "Curve", history: "Un clásico de la frescura urbana y juvenil. Curve es reconocida por su versatilidad y por su carácter magnético y fresco." },
+            { name: "Venetto", history: "Inspirada en la elegancia de la región italiana, destaca por su uso de notas de cuero fino y maderas nobles de alta calidad." },
+            { name: "Jimmy Choo", history: "La firma de calzado de lujo traslada su estilo glamuroso a perfumes modernos, sofisticados y llenos de confianza." }
+        ].sort((a, b) => a.name.localeCompare(b.name));
+
+        function renderBrands() {
+            const container = document.getElementById('brands-container');
+            container.innerHTML = brandData.map((brand, index) => `
+                <div class="brand-card p-6" id="brand-${index}">
+                    <div class="flex justify-between items-center cursor-pointer" onclick="toggleBrand(${index})">
+                        <h3 class="font-serif text-xl tracking-[0.2em] text-zinc-100 uppercase">${brand.name}</h3>
+                        <span class="text-gold text-2xl font-light opacity-40 transition-transform" id="icon-${index}">+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="py-8">
+                            <p class="brand-history text-sm italic mb-8">${brand.history}</p>
+                            <a href="https://www.instagram.com/direct/t/elixeessence/?text=${encodeURIComponent('Hola Gabriel, estoy interesado en escoger una fragancia de la marca ' + brand.name + '. ¿Podrías mostrarme el inventario disponible?')}" 
+                               target="_blank" 
+                               class="btn-consultar inline-block px-8 py-3 text-[10px] rounded-sm">
+                                Consultar Inventario
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.toggleBrand = (index) => {
+            const allCards = document.querySelectorAll('.brand-card');
+            const card = document.getElementById(`brand-${index}`);
+            const icon = document.getElementById(`icon-${index}`);
+            const isActive = card.classList.contains('active');
+
+            allCards.forEach(c => {
+                c.classList.remove('active');
+                const span = c.querySelector('span');
+                if(span) span.innerText = '+';
+            });
+
+            if (!isActive) {
+                card.classList.add('active');
+                icon.innerText = '−';
+            }
+        };
+
+        function toggleAdmin() {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        function checkPass() {
+            const pass = document.getElementById('admin-pass').value;
+            if (pass === "GabrielElixe") {
+                document.getElementById('admin-auth').classList.add('hidden');
+                document.getElementById('admin-controls').classList.remove('hidden');
+            } else {
+                alert("Contraseña incorrecta");
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', renderBrands);
+    </script>
+</body>
+</html>
